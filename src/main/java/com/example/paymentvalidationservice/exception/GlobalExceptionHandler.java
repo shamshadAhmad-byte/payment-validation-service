@@ -19,9 +19,10 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<ErrorResponse> handleIllegalArgument(IllegalArgumentException exception) {
-        ErrorCodeEnum error = ErrorCodeEnum.INVALID_REQUEST;
+        ErrorCodeEnum error = ErrorCodeEnum.INVALID_ARGUMENT;
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                .body(new ErrorResponse(error.getErrorCode(), error.getErrorMessage(), HttpStatus.BAD_REQUEST.value()));
+                .body(new ErrorResponse(error.getErrorCode(), error.getErrorMessage(),
+                        HttpStatus.BAD_REQUEST.value()));
     }
 
     @ExceptionHandler(Exception.class)

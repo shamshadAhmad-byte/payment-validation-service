@@ -2,9 +2,12 @@ package com.example.paymentvalidationservice.dto;
 
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
+
 import lombok.Data;
 
 @Data
+@JsonPropertyOrder({ "user", "payment" })
 public class PaymentRequest {
 
 	private User user;
@@ -12,6 +15,7 @@ public class PaymentRequest {
 	private Payment payment;
 
 	@Data
+	@JsonPropertyOrder({ "endUserId", "firstName", "lastName", "email", "phone", "country", "locale" })
 	public static class User {
 
 		private String endUserId;
@@ -30,6 +34,10 @@ public class PaymentRequest {
 	}
 
 	@Data
+	@JsonPropertyOrder({
+			"totalAmount", "currency", "paymentType", "paymentMethod", "provider", "merchantTxnRef",
+			"cancelUrl", "successUrl", "lineItems"
+	})
 	public static class Payment {
 
 		private Integer totalAmount;
@@ -52,6 +60,7 @@ public class PaymentRequest {
 	}
 
 	@Data
+	@JsonPropertyOrder({ "quantity", "currency", "productName", "unitAmount" })
 	public static class LineItem {
 
 		private Integer quantity;

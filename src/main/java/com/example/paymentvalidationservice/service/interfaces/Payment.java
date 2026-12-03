@@ -5,4 +5,5 @@ import com.example.paymentvalidationservice.dto.PaymentRequest;
 public interface Payment {
 
 	String createPayment(PaymentRequest paymentRequest);
+
 }

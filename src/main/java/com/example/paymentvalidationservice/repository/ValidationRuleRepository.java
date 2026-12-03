@@ -1,0 +1,15 @@
+package com.example.paymentvalidationservice.repository;
+
+import java.util.List;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+
+import com.example.paymentvalidationservice.entity.ValidationRuleEntity;
+
+public interface ValidationRuleRepository extends JpaRepository<ValidationRuleEntity, Long> {
+    boolean existsByRule(String rule);
+
+    @Query("SELECT v.rule FROM ValidationRuleEntity v WHERE v.isActive = true ORDER BY v.priority ASC")
+    List<String> findAllActiveRules();
+}

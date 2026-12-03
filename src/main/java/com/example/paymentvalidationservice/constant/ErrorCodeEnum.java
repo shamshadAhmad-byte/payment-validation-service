@@ -9,7 +9,9 @@ public enum ErrorCodeEnum {
     INVALID_REQUEST("1002", "Payment request must not be null"),
     APPLICATION_CONTEXT_NOT_INITIALIZED("1003", "Application context is not initialized"),
     INVALID_JSON_FORMAT("1004", "Invalid JSON format"),
-    HMAC_GENERATION_FAILED("1005", "Unable to generate HMAC-SHA256 signature");
+    HMAC_GENERATION_FAILED("1005", "Unable to generate HMAC-SHA256 signature"),
+    INVALID_ARGUMENT("1006", "Invalid argument"), 
+    VALIDATOR_NOT_FOUND("1007", "Validator not found");
 
     private final String errorCode;
     private final String errorMessage;
