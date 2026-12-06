@@ -1,16 +1,16 @@
 package com.example.paymentvalidationservice.service.implementation.validator;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import com.example.paymentvalidationservice.dto.PaymentRequest;
-import com.example.paymentvalidationservice.service.interfaces.Validator;
+import com.example.paymentvalidationservice.service.interfaces.BusinessValidator;
 
-@Service("CHECK2")
-public class ValidatorCheck2 implements Validator {
+import lombok.extern.slf4j.Slf4j;
 
-    private static final Logger log = LoggerFactory.getLogger(ValidatorCheck2.class);
+@Service
+@Slf4j 
+public class PaymentAttemptThreshold implements BusinessValidator {
+
 
     @Override
     public void validate(PaymentRequest paymentRequest) {

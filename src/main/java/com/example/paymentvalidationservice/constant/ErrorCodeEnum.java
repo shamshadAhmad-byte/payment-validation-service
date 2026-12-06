@@ -11,7 +11,8 @@ public enum ErrorCodeEnum {
     INVALID_JSON_FORMAT("1004", "Invalid JSON format"),
     HMAC_GENERATION_FAILED("1005", "Unable to generate HMAC-SHA256 signature"),
     INVALID_ARGUMENT("1006", "Invalid argument"), 
-    VALIDATOR_NOT_FOUND("1007", "Validator not found");
+    VALIDATOR_NOT_FOUND("1007", "Validator not found"),
+    DUPLICATE_TRANSACTION("1008", "A payment with this merchant transaction reference already exists");
 
     private final String errorCode;
     private final String errorMessage;

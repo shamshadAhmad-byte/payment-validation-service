@@ -1,23 +1,41 @@
 package com.example.paymentvalidationservice.service.implementation.validator;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
+import com.example.paymentvalidationservice.constant.ErrorCodeEnum;
 import com.example.paymentvalidationservice.dto.PaymentRequest;
-import com.example.paymentvalidationservice.service.interfaces.Validator;
+import com.example.paymentvalidationservice.entity.MerchantPaymentRequestEntity;
+import com.example.paymentvalidationservice.exception.ValidationException;
+import com.example.paymentvalidationservice.repository.MerchantPaymentRequestRepository;
+import com.example.paymentvalidationservice.service.interfaces.BusinessValidator;
+import com.example.paymentvalidationservice.utils.JsonUtil;
 
-@Service("CHECK1")
-public class DuplicateTxnValidation implements Validator {
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
-    private static final Logger log = LoggerFactory.getLogger(DuplicateTxnValidation.class);
+@Service
+@Slf4j
+@RequiredArgsConstructor
+public class DuplicateTxnValidation implements BusinessValidator {
+
+    private final MerchantPaymentRequestRepository merchantPaymentRequestRepository;
 
     @Override
     public void validate(PaymentRequest paymentRequest) {
-        // Implement your validation logic here
-        log.info(">> ValidateCheck1: Validating payment request: ");
-        
-        // Add more validation checks as needed
+        log.info(">> ValidateCheck1: Validating payment request: Duplicate transaction check");
+
+        try {
+            MerchantPaymentRequestEntity merchantPaymentRequestEntity = new MerchantPaymentRequestEntity();
+            merchantPaymentRequestEntity.setEndUserId(paymentRequest.getUser().getEndUserId());
+            merchantPaymentRequestEntity.setMerchantTxnReference(paymentRequest.getPayment().getMerchantTxnRef());
+            merchantPaymentRequestEntity.setTransactionRequest(JsonUtil.compactJson(paymentRequest));
+            merchantPaymentRequestRepository.save(merchantPaymentRequestEntity);
+        } catch (DataIntegrityViolationException exception) {
+            log.error("Failed to save merchant payment request", exception);
+            ErrorCodeEnum error = ErrorCodeEnum.DUPLICATE_TRANSACTION;
+            throw new ValidationException(error.getErrorCode(), error.getErrorMessage(), 409);
+        }
     }
-    
+
 }

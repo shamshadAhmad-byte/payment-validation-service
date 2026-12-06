@@ -10,7 +10,7 @@ import com.example.paymentvalidationservice.dto.PaymentRequest;
 import com.example.paymentvalidationservice.service.interfaces.Payment;
 
 @RestController
-@RequestMapping("/payments")
+@RequestMapping("/v1/payments")
 public class PaymentController {
 
 	private final Payment payment;

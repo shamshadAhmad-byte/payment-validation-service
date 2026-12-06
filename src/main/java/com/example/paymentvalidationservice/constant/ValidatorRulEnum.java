@@ -1,20 +1,20 @@
 package com.example.paymentvalidationservice.constant;
 
-import com.example.paymentvalidationservice.service.implementation.validator.DuplicateTxnValidation;
-import com.example.paymentvalidationservice.service.implementation.validator.ValidatorCheck2;
-import com.example.paymentvalidationservice.service.interfaces.Validator;
-
 import java.util.Optional;
+
+import com.example.paymentvalidationservice.service.implementation.validator.DuplicateTxnValidation;
+import com.example.paymentvalidationservice.service.implementation.validator.PaymentAttemptThreshold;
+import com.example.paymentvalidationservice.service.interfaces.BusinessValidator;
 
 public enum ValidatorRulEnum {
 
     CHECK1("DUPLICATE_TXN_RULE", DuplicateTxnValidation.class),
-    CHECK2("PAYMENT_ATTEMPT_THRESHOLD_RULE", ValidatorCheck2.class);
+    CHECK2("PAYMENT_ATTEMPT_THRESHOLD_RULE", PaymentAttemptThreshold.class);
 
     private final String validatorName;
-    private final Class<? extends Validator> validatorClass;
+    private final Class<? extends BusinessValidator> validatorClass;
 
-    ValidatorRulEnum(String validatorName, Class<? extends Validator> validatorClass) {
+    ValidatorRulEnum(String validatorName, Class<? extends BusinessValidator> validatorClass) {
         this.validatorName = validatorName;
         this.validatorClass = validatorClass; 
     }
@@ -32,7 +32,7 @@ public enum ValidatorRulEnum {
         return Optional.empty();
     }
 
-    public Class<? extends Validator> getValidatorClass() {
+    public Class<? extends BusinessValidator> getValidatorClass() {
         return validatorClass;
     }
 }
