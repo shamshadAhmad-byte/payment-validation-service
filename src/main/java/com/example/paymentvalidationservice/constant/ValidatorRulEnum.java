@@ -2,14 +2,14 @@ package com.example.paymentvalidationservice.constant;
 
 import java.util.Optional;
 
-import com.example.paymentvalidationservice.service.implementation.validator.DuplicateTxnValidation;
-import com.example.paymentvalidationservice.service.implementation.validator.PaymentAttemptThreshold;
+import com.example.paymentvalidationservice.service.implementation.validator.DuplicateTxnValidationCheck;
+import com.example.paymentvalidationservice.service.implementation.validator.PaymentAttemptThresholdCheck;
 import com.example.paymentvalidationservice.service.interfaces.BusinessValidator;
 
 public enum ValidatorRulEnum {
 
-    CHECK1("DUPLICATE_TXN_RULE", DuplicateTxnValidation.class),
-    CHECK2("PAYMENT_ATTEMPT_THRESHOLD_RULE", PaymentAttemptThreshold.class);
+    CHECK1("DUPLICATE_TXN_RULE", DuplicateTxnValidationCheck.class),
+    CHECK2("PAYMENT_ATTEMPT_THRESHOLD_RULE", PaymentAttemptThresholdCheck.class);
 
     private final String validatorName;
     private final Class<? extends BusinessValidator> validatorClass;

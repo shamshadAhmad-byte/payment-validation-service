@@ -17,13 +17,13 @@ import lombok.extern.slf4j.Slf4j;
 @Service
 @Slf4j
 @RequiredArgsConstructor
-public class DuplicateTxnValidation implements BusinessValidator {
+public class DuplicateTxnValidationCheck implements BusinessValidator {
 
     private final MerchantPaymentRequestRepository merchantPaymentRequestRepository;
 
     @Override
     public void validate(PaymentRequest paymentRequest) {
-        log.info(">> ValidateCheck1: Validating payment request: Duplicate transaction check");
+        log.info(">> ValidateCheck: Validating payment request for Duplicate transaction check");
 
         try {
             MerchantPaymentRequestEntity merchantPaymentRequestEntity = new MerchantPaymentRequestEntity();
