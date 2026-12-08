@@ -12,7 +12,8 @@ public enum ErrorCodeEnum {
     HMAC_GENERATION_FAILED("1005", "Unable to generate HMAC-SHA256 signature"),
     INVALID_ARGUMENT("1006", "Invalid argument"), 
     VALIDATOR_NOT_FOUND("1007", "Validator not found"),
-    DUPLICATE_TRANSACTION("1008", "A payment with this merchant transaction reference already exists");
+    DUPLICATE_TRANSACTION("1008", "A payment with this merchant transaction reference already exists"),
+    PAYMENT_ATTEMPT_THRESHOLD_EXCEEDED("1009", "Payment attempt threshold exceeded");
 
     private final String errorCode;
     private final String errorMessage;

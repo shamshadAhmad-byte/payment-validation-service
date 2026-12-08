@@ -39,10 +39,22 @@ public class MerchantPaymentRequestEntity {
     private String transactionRequest;
 
 
-    @Column(name = "created_at", insertable = false, updatable = false)
+    @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
 
-    @Column(name = "updated_at", insertable = false, updatable = false)
+    @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
+
+    @PrePersist
+    private void setTimestampsOnCreate() {
+        LocalDateTime now = LocalDateTime.now();
+        createdAt = now;
+        updatedAt = now;
+    }
+
+    @PreUpdate
+    private void setUpdatedAtOnUpdate() {
+        updatedAt = LocalDateTime.now();
+    }
 }
