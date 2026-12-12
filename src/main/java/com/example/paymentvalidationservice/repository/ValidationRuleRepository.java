@@ -12,4 +12,14 @@ public interface ValidationRuleRepository extends JpaRepository<ValidationRuleEn
 
     @Query("SELECT v.rule FROM ValidationRuleEntity v WHERE v.isActive = true ORDER BY v.priority ASC")
     List<String> findAllActiveRules();
+
+    @Query("""
+                select distinct vr
+                from ValidationRuleEntity vr
+                left join fetch vr.params
+                where vr.isActive = true
+                order by vr.priority ASC
+            """)
+    List<ValidationRuleEntity> findActiveRulesWithParams();
+
 }
