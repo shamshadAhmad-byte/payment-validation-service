@@ -26,8 +26,9 @@ public class ValidationRuleEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "rule", nullable = false)
-    private String rule;
+
+    @Column(name = "validator_name", nullable = false)
+    private String validatorName;
 
     @Column(name = "priority", nullable = false)
     private Integer priority;
