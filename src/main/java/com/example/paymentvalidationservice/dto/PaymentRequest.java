@@ -63,6 +63,7 @@ public class PaymentRequest {
 	@JsonPropertyOrder({ "quantity", "currency", "productName", "unitAmount" })
 	public static class LineItem {
 
+
 		private Integer quantity;
 
 		private String currency;

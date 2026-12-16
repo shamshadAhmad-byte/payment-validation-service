@@ -8,9 +8,9 @@ import org.springframework.data.jpa.repository.Query;
 import com.example.paymentvalidationservice.entity.ValidationRuleEntity;
 
 public interface ValidationRuleRepository extends JpaRepository<ValidationRuleEntity, Long> {
-    boolean existsByRule(String rule);
+    boolean existsByValidatorName(String validatorName);
 
-    @Query("SELECT v.rule FROM ValidationRuleEntity v WHERE v.isActive = true ORDER BY v.priority ASC")
+    @Query("SELECT v.validatorName FROM ValidationRuleEntity v WHERE v.isActive = true ORDER BY v.priority ASC")
     List<String> findAllActiveRules();
 
     @Query("""

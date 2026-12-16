@@ -62,6 +62,7 @@ public class HmacFilter extends OncePerRequestFilter {
                 log.info(">> HmacFilter: Data to be signed: {}", data);
                 String generatedSignature = hmacSHA256.generateHmac(data, SECRET);
                 log.info(">> HmacFilter: Generated signature: {}", generatedSignature);
+                log.info(">> HmacFilter: Received signature: {}", hmacSignature);
                 isVerified = hmacSHA256.isVerified(generatedSignature, hmacSignature);
             } catch (GeneralSecurityException ex) {
                 throw new ServletException("Unable to validate payment signature", ex);

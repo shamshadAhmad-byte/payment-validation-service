@@ -15,12 +15,14 @@ public class HttpServiceEngine {
     private final RestClient restClient;
 
     public ResponseEntity<String> makeHttpCall(HttpRequest request) {
-        return restClient.method(request.getMethod())
+        ResponseEntity<String> response=restClient.method(request.getMethod())
                 .uri(request.getUri())
                 .headers(headers -> headers.addAll(request.getHeaders()))
                 .body(request.getBody())
                 .retrieve()
                 .toEntity(String.class);
+
+                return response;
     }
     
 }

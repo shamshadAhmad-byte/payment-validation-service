@@ -11,7 +11,7 @@ import com.example.paymentvalidationservice.constant.ValidatorRulEnum;
 import com.example.paymentvalidationservice.dto.PaymentRequest;
 import com.example.paymentvalidationservice.exception.ValidationException;
 import com.example.paymentvalidationservice.repository.ValidationRuleRepository;
-import com.example.paymentvalidationservice.service.client.StripServiceCalled;
+import com.example.paymentvalidationservice.service.client.StripClient;
 import com.example.paymentvalidationservice.service.helper.PrepareHttpRequest;
 import com.example.paymentvalidationservice.service.interfaces.Payment;
 
@@ -27,7 +27,7 @@ public class PaymentService implements Payment, ApplicationContextAware {
     private ApplicationContext applicationContext;
     private final ValidationRuleRepository validationRuleRepository;
     private final PrepareHttpRequest prepareHttpRequest;
-    private final StripServiceCalled stripServiceCalled;
+    private final StripClient stripClient;
     private List<String> validatorNames;
 
     @PostConstruct
@@ -64,9 +64,8 @@ public class PaymentService implements Payment, ApplicationContextAware {
                         }))
                 .forEach(validatorRule ->
                         applicationContext.getBean(validatorRule.getValidatorClass()).validate(paymentRequest));
-                        
+
         log.info("Payment validation completed successfully");
-        return "Payment validation completed successfully";
-        // return stripServiceCalled.makeRequest(prepareHttpRequest.prepareRequest(paymentRequest)).getBody();
+        return stripClient.makeRequest(prepareHttpRequest.prepareRequest(paymentRequest)).getBody();
     }
 }
