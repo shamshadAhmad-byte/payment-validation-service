@@ -13,7 +13,10 @@ public enum ErrorCodeEnum {
     INVALID_ARGUMENT("1006", "Invalid argument"), 
     VALIDATOR_NOT_FOUND("1007", "Validator not found"),
     DUPLICATE_TRANSACTION("1008", "A payment with this merchant transaction reference already exists"),
-    PAYMENT_ATTEMPT_THRESHOLD_EXCEEDED("1009", "Payment attempt threshold exceeded");
+    PAYMENT_ATTEMPT_THRESHOLD_EXCEEDED("1009", "Payment attempt threshold exceeded"),
+    STRIP_PROVIDER_CLIENT_ERROR("1010", "Payment provider rejected the request"),
+    STRIP_PROVIDER_SERVER_ERROR("1011", "Payment provider encountered an error");
+
 
     private final String errorCode;
     private final String errorMessage;

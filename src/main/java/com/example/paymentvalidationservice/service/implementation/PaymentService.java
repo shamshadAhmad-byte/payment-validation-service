@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.ApplicationContextAware;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import com.example.paymentvalidationservice.constant.ErrorCodeEnum;
@@ -43,7 +44,7 @@ public class PaymentService implements Payment, ApplicationContextAware {
     }
 
     @Override
-    public String createPayment(PaymentRequest paymentRequest) {
+    public ResponseEntity<String> createPayment(PaymentRequest paymentRequest) {
         log.info("Processing payment");
         if (paymentRequest == null) {
             ErrorCodeEnum error = ErrorCodeEnum.INVALID_REQUEST;
@@ -66,6 +67,6 @@ public class PaymentService implements Payment, ApplicationContextAware {
                         applicationContext.getBean(validatorRule.getValidatorClass()).validate(paymentRequest));
 
         log.info("Payment validation completed successfully");
-        return stripClient.makeRequest(prepareHttpRequest.prepareRequest(paymentRequest)).getBody();
+        return stripClient.makeRequest(prepareHttpRequest.prepareRequest(paymentRequest));
     }
 }
