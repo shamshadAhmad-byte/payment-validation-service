@@ -2,13 +2,31 @@ package com.example.paymentvalidationservice.exception;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.FieldError;
+import org.springframework.validation.ObjectError;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 
 import com.example.paymentvalidationservice.constant.ErrorCodeEnum;
 
+import java.util.stream.Collectors;
+
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ErrorResponse> handleValidation(MethodArgumentNotValidException exception) {
+        ErrorCodeEnum error = ErrorCodeEnum.INVALID_REQUEST;
+        String validationMessages = exception.getBindingResult().getAllErrors().stream()
+                .map(this::formatValidationError)
+                .distinct()
+                .collect(Collectors.joining("; "));
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(new ErrorResponse(error.getErrorCode(), validationMessages.isBlank()
+                        ? error.getErrorMessage() : validationMessages,
+                        HttpStatus.BAD_REQUEST.value()));
+    }
 
     @ExceptionHandler(ValidationException.class)
     public ResponseEntity<ErrorResponse> handleValidation(ValidationException exception) {
@@ -32,4 +50,12 @@ public class GlobalExceptionHandler {
                 .body(new ErrorResponse(error.getErrorCode(), error.getErrorMessage(),
                         HttpStatus.INTERNAL_SERVER_ERROR.value()));
     }
+
+        private String formatValidationError(ObjectError error) {
+                if (error instanceof FieldError) {
+                        FieldError fieldError = (FieldError) error;
+                        return fieldError.getField() + ": " + fieldError.getDefaultMessage();
+                }
+                return error.getDefaultMessage();
+        }
 }

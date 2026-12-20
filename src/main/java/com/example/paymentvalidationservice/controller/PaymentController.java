@@ -10,6 +10,8 @@ import org.springframework.web.bind.annotation.RestController;
 import com.example.paymentvalidationservice.dto.PaymentRequest;
 import com.example.paymentvalidationservice.service.interfaces.Payment;
 
+import jakarta.validation.Valid;
+
 @RestController
 @RequestMapping("/v1/payments")
 public class PaymentController {
@@ -21,7 +23,7 @@ public class PaymentController {
 	}
 
 	@PostMapping
-	public ResponseEntity<String> createPayment(@RequestBody PaymentRequest paymentRequest) {
+	public ResponseEntity<String> createPayment(@Valid @RequestBody PaymentRequest paymentRequest) {
 		return payment.createPayment(paymentRequest);
 	}
 
