@@ -1,7 +1,9 @@
 package com.example.paymentvalidationservice.utils;
 
-import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
+
+import com.example.paymentvalidationservice.constant.ErrorCodeEnum;
+import com.example.paymentvalidationservice.exception.ValidationException;
 
 public final class JsonUtil {
 
@@ -12,11 +14,10 @@ public final class JsonUtil {
 
     public static String compactJson(Object value) {
         try {
-            String json = objectMapper.writeValueAsString(value);
-            JsonNode jsonNode = objectMapper.readTree(json);
-            return objectMapper.writeValueAsString(jsonNode);
+            return objectMapper.writeValueAsString(value);
         } catch (Exception e) {
-            throw new IllegalArgumentException("Invalid JSON format", e);
+            ErrorCodeEnum error = ErrorCodeEnum.INVALID_JSON_FORMAT;
+            throw new ValidationException(error.getErrorCode(), error.getErrorMessage(), 400);
         }
     }
 }

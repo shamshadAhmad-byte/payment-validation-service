@@ -3,6 +3,7 @@ package com.example.paymentvalidationservice;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.security.GeneralSecurityException;
@@ -15,7 +16,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.HttpHeaders;
 import org.springframework.test.web.servlet.MockMvc;
 
-import com.example.paymentvalidationservice.dto.PaymentRequest;
 import com.example.paymentvalidationservice.service.implementation.HmacSha256Service;
 
 @SpringBootTest(properties = {
@@ -34,8 +34,7 @@ class PaymentValidationServiceApplicationTests {
 
 	@BeforeEach
 	void setUp() throws GeneralSecurityException {
-		PaymentRequest request = new PaymentRequest();
-		validSignature = new HmacSha256Service().generateHmac(request.toString(), "your_secret_key");
+		validSignature = new HmacSha256Service().generateHmac("{}", "your_secret_key");
 	}
 
 	@Test
@@ -46,14 +45,16 @@ class PaymentValidationServiceApplicationTests {
 	}
 
 	@Test
-	void createPaymentAcceptsValidSignature() throws Exception {
+	void createPaymentRejectsMissingRequiredFields() throws Exception {
 		mockMvc.perform(post("/payments")
 						.contentType("application/json")
 						.header(HttpHeaders.AUTHORIZATION, AUTHORIZATION)
 						.header("X-Payment-Signature", validSignature)
 						.content("{}"))
-				.andExpect(status().isOk())
-				.andExpect(content().string("Payment processed successfully"));
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.errorCode").value("10002"))
+				.andExpect(jsonPath("$.errorMessage").value(
+						"user: User details are required; payment: Payment details are required")));
 	}
 
 	@Test
