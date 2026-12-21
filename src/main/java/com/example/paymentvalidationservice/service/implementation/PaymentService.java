@@ -1,47 +1,72 @@
 package com.example.paymentvalidationservice.service.implementation;
 
-import java.security.GeneralSecurityException;
+import java.util.List;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.springframework.context.ApplicationContext;
+import org.springframework.context.ApplicationContextAware;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
+import com.example.paymentvalidationservice.constant.ErrorCodeEnum;
+import com.example.paymentvalidationservice.constant.ValidatorRulEnum;
 import com.example.paymentvalidationservice.dto.PaymentRequest;
-import com.example.paymentvalidationservice.service.interfaces.HmacSHA256;
+import com.example.paymentvalidationservice.exception.ValidationException;
+import com.example.paymentvalidationservice.repository.ValidationRuleRepository;
+import com.example.paymentvalidationservice.service.client.StripClient;
+import com.example.paymentvalidationservice.service.helper.PrepareHttpRequest;
 import com.example.paymentvalidationservice.service.interfaces.Payment;
 
+import jakarta.annotation.PostConstruct;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+
 @Service
-public class PaymentService implements Payment {
+@RequiredArgsConstructor
+@Slf4j
+public class PaymentService implements Payment, ApplicationContextAware {
 
-    private final HmacSHA256 hmacSHA256;
+    private ApplicationContext applicationContext;
+    private final ValidationRuleRepository validationRuleRepository;
+    private final PrepareHttpRequest prepareHttpRequest;
+    private final StripClient stripClient;
+    private List<String> validatorNames;
 
-    private static final Logger log = LoggerFactory.getLogger(PaymentService.class);
-
-    public PaymentService(HmacSHA256 hmacSHA256) {
-        this.hmacSHA256 = hmacSHA256;
-        log.info("PaymentService initialized");
-
+    @PostConstruct
+    public void init() {
+        log.info("PaymentService initialized ====================================>");
+        validatorNames = validationRuleRepository.findAllActiveRules();
+        log.info("Active validator names: {}", validatorNames);
     }
 
     @Override
-    public String createPayment(PaymentRequest paymentRequest, String receivedSignature) {
+    public void setApplicationContext(ApplicationContext applicationContext) {
+        this.applicationContext = applicationContext;
+    }
+
+    @Override
+    public ResponseEntity<String> createPayment(PaymentRequest paymentRequest) {
         log.info("Processing payment");
-        log.info("Received signature: {}", receivedSignature);
         if (paymentRequest == null) {
-            throw new IllegalArgumentException("Payment request must not be null");
+            ErrorCodeEnum error = ErrorCodeEnum.INVALID_REQUEST;
+            throw new ValidationException(error.getErrorCode(), error.getErrorMessage(), 400);
         }
-        try {
-            String generateSignature = hmacSHA256.generateHmac(paymentRequest.toString(), "your_secret_key");
-            log.info("Generated signature: {}", generateSignature);
-           Boolean isVerified = hmacSHA256.isVerified(generateSignature, receivedSignature);
-           if (!isVerified) {
-                log.warn("Payment signature verification failed");
-                throw new InvalidPaymentSignatureException();
-            }
-            return "Payment processed successfully";
-        } catch (GeneralSecurityException ex) {
-            log.error("Unable to validate payment signature", ex);
-            throw new IllegalStateException("Unable to validate payment signature", ex);
+        log.info("Payment ID: {}", paymentRequest);
+        if (applicationContext == null) {
+            ErrorCodeEnum error = ErrorCodeEnum.APPLICATION_CONTEXT_NOT_INITIALIZED;
+            throw new ValidationException(error.getErrorCode(), error.getErrorMessage(), 500);
         }
+        log.info("Active validator names: {}", validatorNames);
+        validatorNames.stream()
+                .map(validatorName -> ValidatorRulEnum.findByValidatorName(validatorName.trim())
+                        .orElseThrow(() -> {
+                            log.error("Validator not found: {}", validatorName);
+                            ErrorCodeEnum error = ErrorCodeEnum.VALIDATOR_NOT_FOUND;
+                            return new ValidationException(error.getErrorCode(), error.getErrorMessage(), 400);
+                        }))
+                .forEach(validatorRule ->
+                        applicationContext.getBean(validatorRule.getValidatorClass()).validate(paymentRequest));
+
+        log.info("Payment validation completed successfully");
+        return stripClient.makeRequest(prepareHttpRequest.prepareRequest(paymentRequest));
     }
 }
