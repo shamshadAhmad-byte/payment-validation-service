@@ -31,6 +31,7 @@ public class HmacFilter extends OncePerRequestFilter {
 
     private static final String SECRET = "your_secret_key";
 
+
     private final HmacSHA256 hmacSHA256;
     private final ObjectMapper objectMapper;
 
@@ -56,7 +57,8 @@ public class HmacFilter extends OncePerRequestFilter {
 
             CachedBodyRequest cachedRequest = new CachedBodyRequest(request);
             requestToContinue = cachedRequest;
-            PaymentRequest paymentRequest = objectMapper.readValue(cachedRequest.getCachedBody(), PaymentRequest.class);
+               PaymentRequest paymentRequest = objectMapper.readValue(cachedRequest.getCachedBody(), PaymentRequest.class);
+
             try {
                 String data = JsonUtil.compactJson(paymentRequest);
                 log.info(">> HmacFilter: Data to be signed: {}", data);
@@ -86,6 +88,8 @@ public class HmacFilter extends OncePerRequestFilter {
         } else {
             log.warn("HMAC signature verification failed");
             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            response.getWriter().write("{\"error\": \"Invalid payment signature\"}");
+            response.getWriter().flush();
         }
 
     }
