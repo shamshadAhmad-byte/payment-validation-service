@@ -15,7 +15,16 @@ public enum ErrorCodeEnum {
     DUPLICATE_TRANSACTION("10008", "A payment with this merchant transaction reference already exists"),
     PAYMENT_ATTEMPT_THRESHOLD_EXCEEDED("10009", "Payment attempt threshold exceeded"),
     STRIP_PROVIDER_CLIENT_ERROR("10010", "Payment provider rejected the request"),
-    STRIP_PROVIDER_SERVER_ERROR("10011", "Payment provider encountered an error");
+    STRIP_PROVIDER_SERVER_ERROR("10011", "Payment provider encountered an error"),
+    MISSING_PAYMENT_SIGNATURE("10012", "Payment signature header is required"),
+    INVALID_PAYMENT_SIGNATURE("10013", "The provided payment signature is invalid"),
+    HMAC_VALIDATION_FAILED("10014", "Unable to validate the payment signature");
+
+    public static final String PAYMENT_SIGNATURE_HEADER = "X-Payment-Signature";
+    public static final String HMAC_SECRET = "your_secret_key";
+    public static final String VERIFIED_AUTHENTICATION = "verified";
+    public static final String UNVERIFIED_AUTHENTICATION = "unverified";
+    public static final String APPLICATION_JSON = "application/json";
 
 
     private final String errorCode;

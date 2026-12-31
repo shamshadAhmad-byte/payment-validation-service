@@ -11,15 +11,17 @@ import com.example.paymentvalidationservice.repository.MerchantPaymentRequestRep
 import com.example.paymentvalidationservice.service.interfaces.BusinessValidator;
 import com.example.paymentvalidationservice.utils.JsonUtil;
 
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 @Service
 @Slf4j
-@RequiredArgsConstructor
 public class DuplicateTxnValidationCheck implements BusinessValidator {
 
     private final MerchantPaymentRequestRepository merchantPaymentRequestRepository;
+
+    public DuplicateTxnValidationCheck(MerchantPaymentRequestRepository merchantPaymentRequestRepository) {
+        this.merchantPaymentRequestRepository = merchantPaymentRequestRepository;
+    }
 
     @Override
     public void validate(PaymentRequest paymentRequest) {
@@ -39,3 +41,4 @@ public class DuplicateTxnValidationCheck implements BusinessValidator {
     }
 
 }
+

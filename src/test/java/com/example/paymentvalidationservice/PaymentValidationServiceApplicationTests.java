@@ -17,6 +17,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.test.web.servlet.MockMvc;
 
 import com.example.paymentvalidationservice.service.implementation.HmacSha256Service;
+import com.example.paymentvalidationservice.constant.ErrorCodeEnum;
 
 @SpringBootTest(properties = {
 		"spring.security.user.name=test",
@@ -34,7 +35,8 @@ class PaymentValidationServiceApplicationTests {
 
 	@BeforeEach
 	void setUp() throws GeneralSecurityException {
-		validSignature = new HmacSha256Service().generateHmac("{}", "your_secret_key");
+		validSignature = new HmacSha256Service().generateHmac("{}",
+				ErrorCodeEnum.HMAC_SECRET);
 	}
 
 	@Test
@@ -49,12 +51,12 @@ class PaymentValidationServiceApplicationTests {
 		mockMvc.perform(post("/payments")
 						.contentType("application/json")
 						.header(HttpHeaders.AUTHORIZATION, AUTHORIZATION)
-						.header("X-Payment-Signature", validSignature)
+						.header(ErrorCodeEnum.PAYMENT_SIGNATURE_HEADER, validSignature)
 						.content("{}"))
 				.andExpect(status().isBadRequest())
 				.andExpect(jsonPath("$.errorCode").value("10002"))
-				.andExpect(jsonPath("$.errorMessage").value(
-						"user: User details are required; payment: Payment details are required")));
+				.andExpect(jsonPath("$.errorMessage")
+						.value("user: User details are required; payment: Payment details are required"));
 	}
 
 	@Test
@@ -62,9 +64,12 @@ class PaymentValidationServiceApplicationTests {
 		mockMvc.perform(post("/payments")
 						.contentType("application/json")
 						.header(HttpHeaders.AUTHORIZATION, AUTHORIZATION)
-						.header("X-Payment-Signature", "invalid")
+						.header(ErrorCodeEnum.PAYMENT_SIGNATURE_HEADER, "invalid")
 						.content("{}"))
-				.andExpect(status().isUnauthorized());
+				.andExpect(status().isUnauthorized())
+				.andExpect(jsonPath("$.errorCode").value(ErrorCodeEnum.INVALID_PAYMENT_SIGNATURE.getErrorCode()))
+				.andExpect(jsonPath("$.errorMessage")
+						.value(ErrorCodeEnum.INVALID_PAYMENT_SIGNATURE.getErrorMessage()));
 	}
 
 	@Test
@@ -73,7 +78,10 @@ class PaymentValidationServiceApplicationTests {
 						.contentType("application/json")
 						.header(HttpHeaders.AUTHORIZATION, AUTHORIZATION)
 						.content("{}"))
-				.andExpect(status().isBadRequest());
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.errorCode").value(ErrorCodeEnum.MISSING_PAYMENT_SIGNATURE.getErrorCode()))
+				.andExpect(jsonPath("$.errorMessage")
+						.value(ErrorCodeEnum.MISSING_PAYMENT_SIGNATURE.getErrorMessage()));
 	}
 
 }
